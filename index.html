@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseClinic — Your Health, Our Priority</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue:        #1e6bc4;
+      --blue-dark:   #155299;
+      --blue-light:  #2e85e8;
+      --blue-tint:   #eef4ff;
+      --blue-mid:    #d4e6ff;
+      --text-dark:   #1a1a1a;
+      --text-body:   #3a3a3a;
+      --text-muted:  #6b7280;
+      --white:       #ffffff;
+      --surface:     #f8fbff;
+      --border:      #dce8f8;
+      --radius-sm:   8px;
+      --radius-md:   14px;
+      --radius-lg:   22px;
+      --radius-xl:   32px;
+      --shadow-sm:   0 2px 8px rgba(30,107,196,.08);
+      --shadow-md:   0 6px 24px rgba(30,107,196,.12);
+      --shadow-lg:   0 16px 48px rgba(30,107,196,.16);
+      --transition:  0.28s cubic-bezier(.4,0,.2,1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--white);
+      color: var(--text-dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    h1,h2,h3,h4,h5 { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+    section { padding: 96px 0; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    .section-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--blue-tint); color: var(--blue);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px; font-weight: 600; letter-spacing: .04em;
+      padding: 6px 16px; border-radius: 100px;
+      border: 1px solid var(--blue-mid); margin-bottom: 20px;
+    }
+    .section-tag::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--blue); display:block; }
+    .section-title { font-size: clamp(28px, 4vw, 42px); line-height: 1.2; color: var(--text-dark); margin-bottom: 16px; }
+    .section-sub { font-size: 16px; color: var(--text-muted); max-width: 560px; margin-bottom: 56px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: var(--radius-md);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px; font-weight: 600;
+      transition: var(--transition); cursor: pointer; border: none;
+    }
+    .btn-primary { background: var(--blue); color: var(--white); box-shadow: 0 4px 16px rgba(30,107,196,.30); }
+    .btn-primary:hover { background: var(--blue-dark); box-shadow: 0 8px 24px rgba(30,107,196,.40); transform: translateY(-2px); }
+    .btn-outline { background: transparent; color: var(--blue); border: 2px solid var(--blue-mid); }
+    .btn-outline:hover { background: var(--blue-tint); border-color: var(--blue); transform: translateY(-2px); }
+
+    /* NAVBAR */
+    #navbar {
+      position: sticky; top: 0; z-index: 1000;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow var(--transition);
+    }
+    #navbar.scrolled { box-shadow: var(--shadow-md); }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 72px; padding: 0 24px; max-width: 1160px; margin: 0 auto;
+    }
+    .logo { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 800; color: var(--text-dark); letter-spacing: -.02em; }
+    .logo span { color: var(--blue); }
+    .nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+    .nav-links a { font-size: 14.5px; font-weight: 500; color: var(--text-body); position: relative; padding-bottom: 2px; }
+    .nav-links a::after { content:''; position:absolute; bottom:-2px; left:0; width:0; height:2px; background:var(--blue); border-radius:2px; transition: width var(--transition); }
+    .nav-links a:hover { color: var(--blue); }
+    .nav-links a:hover::after { width:100%; }
+    .nav-cta { display: flex; align-items: center; gap: 16px; }
+    .hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--text-dark); border-radius: 2px; transition: var(--transition); }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+    .mobile-menu { display: none; flex-direction: column; background: var(--white); border-top: 1px solid var(--border); padding: 16px 24px 24px; gap: 4px; }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { padding: 12px 16px; border-radius: var(--radius-sm); font-size: 15px; font-weight: 500; color: var(--text-body); transition: background var(--transition); }
+    .mobile-menu a:hover { background: var(--blue-tint); color: var(--blue); }
+    .mobile-menu .btn { margin-top: 8px; text-align: center; justify-content: center; }
+
+    /* HERO */
+    #hero {
+      min-height: calc(100vh - 72px); display: flex; align-items: center;
+      background: linear-gradient(135deg, var(--white) 55%, var(--blue-tint) 100%);
+      padding: 80px 0 60px; position: relative; overflow: hidden;
+    }
+    #hero::before {
+      content:''; position:absolute; top:-200px; right:-200px; width:600px; height:600px;
+      background: radial-gradient(circle, rgba(30,107,196,.06) 0%, transparent 70%); pointer-events:none;
+    }
+    .hero-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--blue-tint); border: 1px solid var(--blue-mid);
+      color: var(--blue); font-size: 13px; font-weight: 600;
+      padding: 6px 14px; border-radius: 100px; margin-bottom: 28px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      animation: fadeSlideUp .6s ease both;
+    }
+    .hero-badge::before { content:'🏥'; font-size:14px; }
+    .hero-title { font-size: clamp(36px, 5vw, 58px); line-height: 1.12; letter-spacing: -.03em; color: var(--text-dark); margin-bottom: 22px; animation: fadeSlideUp .7s ease .1s both; }
+    .hero-title em { font-style:normal; color: var(--blue); }
+    .hero-sub { font-size: 16.5px; color: var(--text-muted); line-height: 1.7; margin-bottom: 36px; max-width: 460px; animation: fadeSlideUp .7s ease .2s both; }
+    .hero-ctas { display: flex; gap: 16px; flex-wrap: wrap; animation: fadeSlideUp .7s ease .3s both; }
+    .trust-badges { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 48px; animation: fadeSlideUp .7s ease .4s both; }
+    .trust-badge { display: flex; align-items: center; gap: 10px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 18px; box-shadow: var(--shadow-sm); }
+    .trust-badge-icon { font-size: 20px; }
+    .trust-badge-text { font-size: 12px; font-weight: 600; color: var(--text-muted); line-height:1.3; }
+    .trust-badge-text strong { display:block; color:var(--text-dark); font-size:13px; }
+
+    /* Cross Animation */
+    .hero-visual { display: flex; align-items: center; justify-content: center; animation: fadeSlideUp .8s ease .2s both; position: relative; }
+    .cross-wrap { position: relative; width: 340px; height: 340px; display: flex; align-items: center; justify-content: center; }
+    .cross-ring { position: absolute; border-radius: 50%; border: 1.5px solid rgba(30,107,196,.15); animation: ringPulse 3s ease-in-out infinite; }
+    .cross-ring:nth-child(1) { width:200px; height:200px; animation-delay:0s; }
+    .cross-ring:nth-child(2) { width:280px; height:280px; animation-delay:.6s; }
+    .cross-ring:nth-child(3) { width:340px; height:340px; animation-delay:1.2s; }
+    .cross-core {
+      position: relative; width: 120px; height: 120px;
+      background: linear-gradient(135deg, #2e85e8, #1e6bc4);
+      border-radius: 24px; box-shadow: 0 20px 60px rgba(30,107,196,.35);
+      display: flex; align-items: center; justify-content: center;
+      animation: crossPulse 2.5s ease-in-out infinite; z-index: 2;
+    }
+    .cross-svg { width: 60px; height: 60px; fill: white; }
+    .cross-orbit {
+      position: absolute; width: 44px; height: 44px; background: var(--white);
+      border-radius: 50%; box-shadow: var(--shadow-md);
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+      animation: orbit 10s linear infinite;
+    }
+    .cross-orbit:nth-child(5) { animation-delay: 0s; }
+    .cross-orbit:nth-child(6) { animation-delay: -2.5s; }
+    .cross-orbit:nth-child(7) { animation-delay: -5s; }
+    .cross-orbit:nth-child(8) { animation-delay: -7.5s; }
+    .ecg-line { position: absolute; bottom: 20px; left: 0; right: 0; height: 40px; overflow: hidden; }
+    .ecg-svg { width: 100%; height: 100%; }
+
+    @keyframes ringPulse { 0%,100%{transform:scale(1);opacity:.4}50%{transform:scale(1.04);opacity:.15} }
+    @keyframes crossPulse { 0%,100%{transform:scale(1);box-shadow:0 20px 60px rgba(30,107,196,.35)}50%{transform:scale(1.05);box-shadow:0 24px 72px rgba(30,107,196,.50)} }
+    @keyframes orbit {
+      0%   { transform: rotate(0deg)   translateX(140px) rotate(0deg); }
+      100% { transform: rotate(360deg) translateX(140px) rotate(-360deg); }
+    }
+    @keyframes ecgDraw { 0%{stroke-dashoffset:600}100%{stroke-dashoffset:-600} }
+    @keyframes fadeSlideUp { from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)} }
+
+    /* DEPARTMENTS */
+    #departments { background: var(--surface); }
+    .dept-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+    .dept-card {
+      background: rgba(255,255,255,.7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(30,107,196,.12); border-radius: var(--radius-lg); padding: 36px 32px;
+      position: relative; overflow: hidden; transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition); cursor: pointer;
+    }
+    .dept-card::before {
+      content:''; position:absolute; top:-60px; right:-60px; width:160px; height:160px;
+      background: radial-gradient(circle, rgba(30,107,196,.06) 0%, transparent 70%);
+      border-radius:50%; transition: transform var(--transition);
+    }
+    .dept-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: rgba(30,107,196,.25); }
+    .dept-card:hover::before { transform: scale(1.4); }
+    .dept-icon { width: 64px; height: 64px; border-radius: var(--radius-md); background: var(--blue-tint); display: flex; align-items: center; justify-content: center; font-size: 30px; margin-bottom: 20px; border: 1px solid var(--blue-mid); }
+    .dept-name { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text-dark); }
+    .dept-desc { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6; }
+    .dept-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--blue); font-family: 'Plus Jakarta Sans', sans-serif; transition: gap var(--transition); }
+    .dept-link:hover { gap: 10px; }
+    .dept-link::after { content: '→'; }
+
+    /* STATS */
+    #stats { background: linear-gradient(135deg, #1557a8 0%, #1e6bc4 50%, #2e85e8 100%); position: relative; overflow: hidden; }
+    #stats::before {
+      content:''; position:absolute; inset:0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 40px; position: relative; }
+    .stat-item { text-align: center; }
+    .stat-number { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(36px, 4vw, 52px); font-weight: 800; color: var(--white); line-height: 1; margin-bottom: 8px; letter-spacing: -.02em; }
+    .stat-suffix { color: rgba(255,255,255,.7); font-size: .7em; }
+    .stat-label { font-size: 14px; color: rgba(255,255,255,.75); font-weight: 500; line-height: 1.4; }
+    .stat-divider { width: 40px; height: 2px; background: rgba(255,255,255,.25); margin: 12px auto; border-radius: 2px; }
+
+    /* DOCTORS */
+    #doctors { background: var(--white); }
+    .doctors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px; }
+    .doctor-card {
+      border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 36px 32px;
+      background: var(--white); transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .doctor-card::after {
+      content: ''; position:absolute; bottom:0; left:0; right:0; height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--blue-light));
+      transform: scaleX(0); transform-origin: left; transition: transform var(--transition);
+    }
+    .doctor-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--blue-mid); }
+    .doctor-card:hover::after { transform: scaleX(1); }
+    .doc-avatar { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 800; color: var(--white); margin-bottom: 20px; flex-shrink: 0; }
+    .doc-name { font-size: 19px; font-weight: 700; margin-bottom: 4px; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .doc-specialty { font-size: 13px; font-weight: 600; color: var(--blue); background: var(--blue-tint); padding: 4px 12px; border-radius: 100px; display: inline-block; margin-bottom: 14px; border: 1px solid var(--blue-mid); }
+    .doc-qual { font-size: 13.5px; color: var(--text-muted); margin-bottom: 8px; }
+    .doc-exp { font-size: 13px; font-weight: 600; color: var(--text-body); display: flex; align-items: center; gap: 6px; margin-bottom: 24px; }
+    .doc-exp::before { content:'⭐'; font-size:14px; }
+    .doc-card-footer { border-top: 1px solid var(--border); padding-top: 20px; }
+
+    /* APPOINTMENT */
+    #appointment { background: var(--blue-tint); }
+    .appt-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    .appt-info h2 { font-size: clamp(28px,4vw,40px); margin-bottom: 16px; line-height:1.2; }
+    .appt-features { list-style: none; margin-top: 32px; display: flex; flex-direction: column; gap: 16px; }
+    .appt-features li { display: flex; align-items: flex-start; gap: 12px; font-size: 14.5px; color: var(--text-body); }
+    .appt-features li::before { content:'✓'; width:24px; height:24px; border-radius:50%; background: var(--blue); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink:0; margin-top:1px; }
+    .appt-form { background: var(--white); border-radius: var(--radius-xl); padding: 40px; box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
+    .form-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .form-sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 28px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1/-1; }
+    .form-group label { font-size: 13px; font-weight: 600; color: var(--text-body); font-family: 'Plus Jakarta Sans', sans-serif; }
+    .form-group input, .form-group select {
+      padding: 12px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      font-size: 14.5px; font-family: 'Inter', sans-serif; color: var(--text-dark);
+      background: var(--white); outline: none; width: 100%;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(30,107,196,.12); }
+    .form-group input::placeholder { color: var(--text-muted); }
+    .form-submit { margin-top: 20px; width: 100%; padding: 15px 28px; font-size: 15.5px; background: linear-gradient(135deg, var(--blue), var(--blue-light)); box-shadow: 0 6px 20px rgba(30,107,196,.35); }
+    .form-submit:hover { background: linear-gradient(135deg, var(--blue-dark), var(--blue)); transform: translateY(-2px); box-shadow: 0 10px 28px rgba(30,107,196,.42); }
+
+    /* SERVICES */
+    #services { background: var(--white); }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px; }
+    .service-card { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); background: var(--surface); transition: transform var(--transition), box-shadow var(--transition); }
+    .service-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+    .service-header { background: linear-gradient(135deg, #1557a8, #1e6bc4); padding: 36px 32px 28px; position: relative; overflow: hidden; }
+    .service-header::after { content:''; position:absolute; top:-30px; right:-30px; width:120px; height:120px; background: rgba(255,255,255,.06); border-radius:50%; }
+    .service-icon { font-size: 36px; margin-bottom: 14px; }
+    .service-name { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 19px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+    .service-badge { font-size: 12px; background: rgba(255,255,255,.18); color: var(--white); padding: 4px 12px; border-radius: 100px; display: inline-block; font-weight: 600; }
+    .service-body { padding: 28px 32px; }
+    .service-desc { font-size: 14.5px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.65; }
+    .service-price { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 800; color: var(--text-dark); margin-bottom: 6px; }
+    .service-price span { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+    .service-cta { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--blue); margin-top: 16px; font-family: 'Plus Jakarta Sans', sans-serif; transition: gap var(--transition); }
+    .service-cta:hover { gap: 10px; }
+    .service-cta::after { content:'→'; }
+
+    /* TESTIMONIALS */
+    #testimonials { background: var(--surface); }
+    .testi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 24px; }
+    .testi-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px; position: relative; transition: transform var(--transition), box-shadow var(--transition); }
+    .testi-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .testi-quote { font-size: 48px; line-height: 1; color: var(--blue-mid); font-family: Georgia, serif; margin-bottom: 4px; }
+    .testi-text { font-size: 15px; color: var(--text-body); line-height: 1.7; margin-bottom: 24px; }
+    .testi-stars { color: #f59e0b; font-size: 16px; margin-bottom: 16px; letter-spacing: 2px; }
+    .testi-author { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--border); padding-top: 16px; }
+    .testi-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 700; color: var(--white); flex-shrink: 0; }
+    .testi-name { font-size: 14px; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .testi-meta { font-size: 12.5px; color: var(--text-muted); }
+
+    /* FOOTER */
+    #footer { background: #0d1525; color: rgba(255,255,255,.75); padding: 72px 0 0; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.4fr; gap: 48px; margin-bottom: 56px; }
+    .footer-logo { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 800; color: var(--white); margin-bottom: 16px; }
+    .footer-logo span { color: var(--blue-light); }
+    .footer-desc { font-size: 14px; line-height: 1.7; margin-bottom: 24px; }
+    .footer-emergency { background: rgba(255,50,50,.1); border: 1px solid rgba(255,50,50,.25); border-radius: var(--radius-md); padding: 14px 18px; }
+    .footer-emergency-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: #ff6b6b; text-transform: uppercase; }
+    .footer-emergency-num { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 800; color: var(--white); }
+    .footer-col h4 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; color: var(--white); margin-bottom: 20px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul li a { font-size: 14px; color: rgba(255,255,255,.65); transition: color var(--transition); }
+    .footer-col ul li a:hover { color: var(--white); }
+    .footer-contact-item { display: flex; gap: 10px; font-size: 14px; color: rgba(255,255,255,.65); margin-bottom: 12px; line-height: 1.5; }
+    .footer-contact-item-icon { font-size: 15px; flex-shrink:0; margin-top:1px; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,.08); padding: 24px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer-bottom p { font-size: 13.5px; color: rgba(255,255,255,.4); }
+    .footer-bottom-links { display: flex; gap: 20px; }
+    .footer-bottom-links a { font-size: 13px; color: rgba(255,255,255,.45); transition: color var(--transition); }
+    .footer-bottom-links a:hover { color: var(--white); }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 28px; right: 28px; z-index: 9999; background: #0d1525; color: var(--white); padding: 16px 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; font-size: 14.5px; font-weight: 500; transform: translateY(80px); opacity: 0; transition: all .4s cubic-bezier(.4,0,.2,1); border-left: 4px solid var(--blue); max-width: 360px; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* SCROLL REVEAL */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+
+    /* RESPONSIVE */
+    @media (max-width: 860px) {
+      .hero-inner { grid-template-columns: 1fr; text-align: center; }
+      .hero-sub { margin: 0 auto 36px; }
+      .hero-ctas { justify-content: center; }
+      .trust-badges { justify-content: center; }
+      .cross-wrap { width: 240px; height: 240px; }
+      .cross-ring:nth-child(1){width:120px;height:120px}
+      .cross-ring:nth-child(2){width:180px;height:180px}
+      .cross-ring:nth-child(3){width:240px;height:240px}
+      .stats-grid { grid-template-columns: repeat(2,1fr); gap: 32px; }
+      .appt-wrap { grid-template-columns: 1fr; }
+      .appt-info { display: none; }
+      .nav-links, .nav-cta .btn { display: none; }
+      .hamburger { display: flex; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      section { padding: 64px 0; }
+      .stats-grid { grid-template-columns: repeat(2,1fr); gap: 24px; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+      .toast { left: 16px; right: 16px; bottom: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a href="#" class="logo" aria-label="PulseClinic Home">PulseClinic <span>+</span></a>
+    <ul class="nav-links">
+      <li><a href="#departments">Departments</a></li>
+      <li><a href="#doctors">Doctors</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#appointment">Appointment</a></li>
+      <li><a href="#footer">Contact</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="#appointment" class="btn btn-primary">Book Appointment</a>
+      <button class="hamburger" id="hamburger" aria-label="Toggle mobile menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#departments" class="mobile-link">Departments</a>
+    <a href="#doctors" class="mobile-link">Doctors</a>
+    <a href="#services" class="mobile-link">Services</a>
+    <a href="#appointment" class="mobile-link">Appointment</a>
+    <a href="#footer" class="mobile-link">Contact</a>
+    <a href="#appointment" class="btn btn-primary">Book Appointment</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero" aria-label="Hero section">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-badge">Kolkata's Most Trusted Multi-Specialty Clinic</div>
+      <h1 class="hero-title">Your Health,<br/><em>Our Priority.</em></h1>
+      <p class="hero-sub">PulseClinic brings world-class medical expertise to Kolkata — compassionate care, advanced diagnostics, and specialist consultations under one roof.</p>
+      <div class="hero-ctas">
+        <a href="#appointment" class="btn btn-primary">Book Appointment →</a>
+        <a href="#departments" class="btn btn-outline">Explore Departments</a>
+      </div>
+      <div class="trust-badges">
+        <div class="trust-badge">
+          <div class="trust-badge-icon">🏅</div>
+          <div class="trust-badge-text"><strong>ISO 9001:2015</strong>Certified Clinic</div>
+        </div>
+        <div class="trust-badge">
+          <div class="trust-badge-icon">🩺</div>
+          <div class="trust-badge-text"><strong>50+ Doctors</strong>On-Call Specialists</div>
+        </div>
+        <div class="trust-badge">
+          <div class="trust-badge-icon">📅</div>
+          <div class="trust-badge-text"><strong>20+ Years</strong>of Excellence</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="cross-wrap">
+        <div class="cross-ring"></div>
+        <div class="cross-ring"></div>
+        <div class="cross-ring"></div>
+        <div class="cross-core">
+          <svg class="cross-svg" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+            <path d="M23 4h14v19H56v14H37v19H23V37H4V23h19z"/>
+          </svg>
+        </div>
+        <div class="cross-orbit">🫀</div>
+        <div class="cross-orbit">🧠</div>
+        <div class="cross-orbit">🦴</div>
+        <div class="cross-orbit">💊</div>
+        <div class="ecg-line">
+          <svg class="ecg-svg" viewBox="0 0 400 40" preserveAspectRatio="none">
+            <path d="M0,20 L60,20 L75,5 L85,35 L95,5 L110,20 L130,20 L145,5 L155,35 L165,5 L180,20 L220,20 L235,5 L245,35 L255,5 L270,20 L310,20 L325,5 L335,35 L345,5 L360,20 L400,20"
+              fill="none" stroke="rgba(30,107,196,0.3)" stroke-width="1.5"
+              stroke-dasharray="600" stroke-dashoffset="600"
+              style="animation: ecgDraw 3s linear infinite;"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEPARTMENTS -->
+<section id="departments">
+  <div class="container">
+    <div class="section-tag">Our Specialties</div>
+    <h2 class="section-title reveal">Expert Care Across<br/>All Specialties</h2>
+    <p class="section-sub reveal reveal-delay-1">World-class specialists across 15+ departments, backed by cutting-edge diagnostics and compassionate care.</p>
+    <div class="dept-grid">
+      <div class="dept-card reveal reveal-delay-1">
+        <div class="dept-icon">❤️</div>
+        <div class="dept-name">Cardiology</div>
+        <div class="dept-desc">Advanced heart care — ECG, echocardiography, angiography, and cardiac surgery by leading interventional cardiologists.</div>
+        <a href="#appointment" class="dept-link">Book Now</a>
+      </div>
+      <div class="dept-card reveal reveal-delay-2">
+        <div class="dept-icon">🧠</div>
+        <div class="dept-name">Neurology</div>
+        <div class="dept-desc">Diagnosis and treatment of brain and nervous system disorders — stroke, epilepsy, Parkinson's, and migraine management.</div>
+        <a href="#appointment" class="dept-link">Book Now</a>
+      </div>
+      <div class="dept-card reveal reveal-delay-3">
+        <div class="dept-icon">🦴</div>
+        <div class="dept-name">Orthopedics</div>
+        <div class="dept-desc">Joint replacement, sports injury rehabilitation, spine care, and fracture management by skilled orthopedic surgeons.</div>
+        <a href="#appointment" class="dept-link">Book Now</a>
+      </div>
+      <div class="dept-card reveal reveal-delay-1">
+        <div class="dept-icon">👶</div>
+        <div class="dept-name">Pediatrics</div>
+        <div class="dept-desc">Comprehensive child healthcare from newborn to adolescence — vaccinations, growth monitoring, and pediatric emergencies.</div>
+        <a href="#appointment" class="dept-link">Book Now</a>
+      </div>
+      <div class="dept-card reveal reveal-delay-2">
+        <div class="dept-icon">✨</div>
+        <div class="dept-name">Dermatology</div>
+        <div class="dept-desc">Skin, hair, and nail treatment — acne, psoriasis, eczema, cosmetic dermatology, and laser-based therapies.</div>
+        <a href="#appointment" class="dept-link">Book Now</a>
+      </div>
+      <div class="dept-card reveal reveal-delay-3">
+        <div class="dept-icon">🩺</div>
+        <div class="dept-name">General Medicine</div>
+        <div class="dept-desc">Primary care and internal medicine — fever, diabetes management, hypertension, thyroid, and general health check-ups.</div>
+        <a href="#appointment" class="dept-link">Book Now</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats" aria-label="Clinic statistics">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item reveal">
+        <div class="stat-number"><span class="count-up" data-target="50000">0</span><span class="stat-suffix">+</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat-label">Patients Treated</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-1">
+        <div class="stat-number"><span class="count-up" data-target="50">0</span><span class="stat-suffix">+</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat-label">Specialist Doctors</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-2">
+        <div class="stat-number"><span class="count-up" data-target="20">0</span><span class="stat-suffix">+</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat-label">Years of Excellence</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-3">
+        <div class="stat-number"><span class="count-up" data-target="15">0</span><span class="stat-suffix">+</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat-label">Departments</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOCTORS -->
+<section id="doctors">
+  <div class="container">
+    <div class="section-tag">Our Team</div>
+    <h2 class="section-title reveal">Meet Our<br/>Specialist Doctors</h2>
+    <p class="section-sub reveal reveal-delay-1">Highly qualified, experienced specialists dedicated to delivering the highest standard of patient care.</p>
+    <div class="doctors-grid">
+      <div class="doctor-card reveal reveal-delay-1">
+        <div class="doc-avatar" style="background:linear-gradient(135deg,#1e6bc4,#2e85e8)">AK</div>
+        <div class="doc-name">Dr. Aritra Kumar</div>
+        <div class="doc-specialty">Senior Cardiologist</div>
+        <p class="doc-qual">MBBS, MD (Cardiology), DM — AIIMS Delhi</p>
+        <div class="doc-exp">18 Years of Experience</div>
+        <div class="doc-card-footer">
+          <a href="#appointment" class="btn btn-primary" style="width:100%;justify-content:center">Book Appointment</a>
+        </div>
+      </div>
+      <div class="doctor-card reveal reveal-delay-2">
+        <div class="doc-avatar" style="background:linear-gradient(135deg,#0e7c5e,#1aaa80)">SR</div>
+        <div class="doc-name">Dr. Sreela Roy</div>
+        <div class="doc-specialty">Consultant Neurologist</div>
+        <p class="doc-qual">MBBS, MD (Neurology), DM — PGI Chandigarh</p>
+        <div class="doc-exp">14 Years of Experience</div>
+        <div class="doc-card-footer">
+          <a href="#appointment" class="btn btn-primary" style="width:100%;justify-content:center">Book Appointment</a>
+        </div>
+      </div>
+      <div class="doctor-card reveal reveal-delay-3">
+        <div class="doc-avatar" style="background:linear-gradient(135deg,#7c3aed,#9d5cf5)">PM</div>
+        <div class="doc-name">Dr. Prasad Mukherjee</div>
+        <div class="doc-specialty">Orthopedic Surgeon</div>
+        <p class="doc-qual">MBBS, MS (Ortho), Fellowship — Royal College, UK</p>
+        <div class="doc-exp">22 Years of Experience</div>
+        <div class="doc-card-footer">
+          <a href="#appointment" class="btn btn-primary" style="width:100%;justify-content:center">Book Appointment</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APPOINTMENT -->
+<section id="appointment">
+  <div class="container">
+    <div class="appt-wrap">
+      <div class="appt-info reveal">
+        <div class="section-tag">Book a Visit</div>
+        <h2>Schedule Your<br/><span style="color:var(--blue)">Appointment Today</span></h2>
+        <p style="font-size:15px;color:var(--text-muted);margin-top:16px;line-height:1.7">
+          Skip the queue — book your slot online in under 2 minutes. Our care coordinators will confirm your appointment within the hour.
+        </p>
+        <ul class="appt-features">
+          <li>Instant confirmation via SMS and email</li>
+          <li>Specialist consultation at your preferred time</li>
+          <li>Zero waiting time with pre-booked slots</li>
+          <li>Available 7 days a week, including weekends</li>
+          <li>Easy rescheduling with 24-hour notice</li>
+        </ul>
+      </div>
+      <div class="appt-form reveal reveal-delay-2">
+        <div class="form-title">Book an Appointment</div>
+        <div class="form-sub">Fill in your details and we'll get back to you promptly.</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="patientName">Patient Name *</label>
+            <input type="text" id="patientName" placeholder="Full name" />
+          </div>
+          <div class="form-group">
+            <label for="phone">Phone Number *</label>
+            <input type="tel" id="phone" placeholder="+91 98XXX XXXXX" />
+          </div>
+          <div class="form-group full">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="you@example.com" />
+          </div>
+          <div class="form-group full">
+            <label for="dept">Department *</label>
+            <select id="dept">
+              <option value="" disabled selected>Select a department</option>
+              <option>Cardiology</option>
+              <option>Neurology</option>
+              <option>Orthopedics</option>
+              <option>Pediatrics</option>
+              <option>Dermatology</option>
+              <option>General Medicine</option>
+              <option>Emergency Care</option>
+              <option>Diagnostic Lab</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="apptDate">Preferred Date *</label>
+            <input type="date" id="apptDate" />
+          </div>
+          <div class="form-group">
+            <label for="apptTime">Preferred Time *</label>
+            <select id="apptTime">
+              <option value="" disabled selected>Select time</option>
+              <option>9:00 AM – 10:00 AM</option>
+              <option>10:00 AM – 11:00 AM</option>
+              <option>11:00 AM – 12:00 PM</option>
+              <option>2:00 PM – 3:00 PM</option>
+              <option>3:00 PM – 4:00 PM</option>
+              <option>4:00 PM – 5:00 PM</option>
+              <option>5:00 PM – 6:00 PM</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary form-submit" id="submitBtn" onclick="submitAppointment()">
+          Confirm Appointment →
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="container">
+    <div class="section-tag">What We Offer</div>
+    <h2 class="section-title reveal">Comprehensive<br/>Healthcare Services</h2>
+    <p class="section-sub reveal reveal-delay-1">From emergencies to routine health screenings — we have everything you need for complete health management.</p>
+    <div class="services-grid">
+      <div class="service-card reveal reveal-delay-1">
+        <div class="service-header">
+          <div class="service-icon">🚨</div>
+          <div class="service-name">Emergency Care</div>
+          <span class="service-badge">24 / 7 Available</span>
+        </div>
+        <div class="service-body">
+          <p class="service-desc">Round-the-clock emergency services with a rapid-response trauma team, fully equipped ICU, and life-support systems — because emergencies don't wait.</p>
+          <div class="service-price">Free <span>for all critical emergencies</span></div>
+          <a href="tel:+913300000000" class="service-cta">Call Emergency</a>
+        </div>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <div class="service-header" style="background:linear-gradient(135deg,#0e7c5e,#1aaa80)">
+          <div class="service-icon">🔬</div>
+          <div class="service-name">Diagnostic Lab</div>
+          <span class="service-badge">500+ Tests Available</span>
+        </div>
+        <div class="service-body">
+          <p class="service-desc">NABL-accredited diagnostic lab offering blood work, pathology, radiology, MRI, CT scan, ECG, and ultrasonography with same-day results.</p>
+          <div class="service-price">Starting ₹299 <span>per test</span></div>
+          <a href="#appointment" class="service-cta">Book Test</a>
+        </div>
+      </div>
+      <div class="service-card reveal reveal-delay-3">
+        <div class="service-header" style="background:linear-gradient(135deg,#7c3aed,#9d5cf5)">
+          <div class="service-icon">💼</div>
+          <div class="service-name">Health Packages</div>
+          <span class="service-badge">Comprehensive Screening</span>
+        </div>
+        <div class="service-body">
+          <p class="service-desc">Curated preventive health packages — Basic, Executive, and Family plans — covering 50–120 parameters including cardiac, liver, kidney, and diabetes profiles.</p>
+          <div class="service-price">From ₹1,999 <span>per person</span></div>
+          <a href="#appointment" class="service-cta">View Packages</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="container">
+    <div class="section-tag">Patient Stories</div>
+    <h2 class="section-title reveal">What Our Patients<br/>Say About Us</h2>
+    <p class="section-sub reveal reveal-delay-1">Real experiences from real patients — their trust is the foundation of everything we do.</p>
+    <div class="testi-grid">
+      <div class="testi-card reveal reveal-delay-1">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">Dr. Aritra Kumar saved my father's life during a cardiac emergency. The response team was there in under 10 minutes and the ICU team handled everything flawlessly. We are forever grateful to PulseClinic.</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#1e6bc4,#2e85e8)">RD</div>
+          <div>
+            <div class="testi-name">Rahul Das</div>
+            <div class="testi-meta">Salt Lake, Kolkata · Cardiology Patient</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal reveal-delay-2">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">The diagnostic lab is excellent — results were ready in 4 hours and the reports were detailed. Dr. Sreela Roy explained everything in simple terms. The entire experience was stress-free and professional.</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#0e7c5e,#1aaa80)">PB</div>
+          <div>
+            <div class="testi-name">Priya Banerjee</div>
+            <div class="testi-meta">Ballygunge, Kolkata · Neurology Patient</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal reveal-delay-3">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">I had knee replacement surgery with Dr. Mukherjee and the entire experience — from pre-op to physiotherapy — was world-class. I was walking within a week. PulseClinic is truly Kolkata's finest.</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#7c3aed,#9d5cf5)">SK</div>
+          <div>
+            <div class="testi-name">Subir Kayal</div>
+            <div class="testi-meta">Behala, Kolkata · Orthopedics Patient</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">PulseClinic <span>+</span></div>
+        <p class="footer-desc">Kolkata's premier multi-specialty clinic, delivering compassionate, world-class healthcare since 2004. Trusted by 50,000+ patients across West Bengal.</p>
+        <div class="footer-emergency">
+          <div class="footer-emergency-label">🚨 24/7 Emergency Helpline</div>
+          <div class="footer-emergency-num">033 0000 0000</div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Departments</h4>
+        <ul>
+          <li><a href="#departments">Cardiology</a></li>
+          <li><a href="#departments">Neurology</a></li>
+          <li><a href="#departments">Orthopedics</a></li>
+          <li><a href="#departments">Pediatrics</a></li>
+          <li><a href="#departments">Dermatology</a></li>
+          <li><a href="#departments">General Medicine</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#doctors">Find a Doctor</a></li>
+          <li><a href="#appointment">Book Appointment</a></li>
+          <li><a href="#services">Health Packages</a></li>
+          <li><a href="#services">Diagnostic Lab</a></li>
+          <li><a href="#testimonials">Patient Stories</a></li>
+          <li><a href="#">Careers at PulseClinic</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact Us</h4>
+        <div class="footer-contact-item">
+          <span class="footer-contact-item-icon">📍</span>
+          <span>14/2 Park Street, Near Park Hotel, Kolkata — 700 016, West Bengal</span>
+        </div>
+        <div class="footer-contact-item">
+          <span class="footer-contact-item-icon">📞</span>
+          <span>+91 33 0000 0000<br/>+91 98300 00000</span>
+        </div>
+        <div class="footer-contact-item">
+          <span class="footer-contact-item-icon">✉️</span>
+          <span>info@pulseclinic.in<br/>appointments@pulseclinic.in</span>
+        </div>
+        <div class="footer-contact-item">
+          <span class="footer-contact-item-icon">🕐</span>
+          <span>Mon–Sat: 8:00 AM – 8:00 PM<br/>Sundays: 9:00 AM – 2:00 PM</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 PulseClinic Healthcare Pvt. Ltd. All rights reserved.</p>
+      <div class="footer-bottom-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Disclaimer</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="alert" aria-live="polite">
+  <span id="toastIcon">✅</span>
+  <div>
+    <strong id="toastTitle" style="display:block;font-family:'Plus Jakarta Sans',sans-serif;">Appointment Confirmed!</strong>
+    <span id="toastMsg" style="font-size:13px;opacity:.8;">We'll contact you within the hour.</span>
+  </div>
+</div>
+
+<script>
+  /* NAVBAR SCROLL */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 20));
+
+  /* HAMBURGER */
+  const hamburger  = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    const open = mobileMenu.classList.toggle('open');
+    hamburger.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', open);
+  });
+  document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', () => {
+    mobileMenu.classList.remove('open'); hamburger.classList.remove('open'); hamburger.setAttribute('aria-expanded','false');
+  }));
+
+  /* SCROLL REVEAL */
+  const ro = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); ro.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+  /* COUNTER */
+  const co = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target, target = parseInt(el.dataset.target), dur = 1800, start = performance.now();
+      const update = now => {
+        const p = Math.min((now - start) / dur, 1), eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.floor(eased * target).toLocaleString('en-IN');
+        if (p < 1) requestAnimationFrame(update); else el.textContent = target.toLocaleString('en-IN');
+      };
+      requestAnimationFrame(update);
+      co.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.count-up').forEach(c => co.observe(c));
+
+  /* DATE MIN */
+  const di = document.getElementById('apptDate');
+  if (di) di.min = new Date().toISOString().split('T')[0];
+
+  /* APPOINTMENT */
+  function submitAppointment() {
+    const name = document.getElementById('patientName').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const dept  = document.getElementById('dept').value;
+    const date  = document.getElementById('apptDate').value;
+    const time  = document.getElementById('apptTime').value;
+    const btn   = document.getElementById('submitBtn');
+
+    if (!name || !phone || !dept || !date || !time) {
+      showToast('⚠️','Incomplete Form','Please fill all required fields.','#e67e22'); return;
+    }
+    btn.textContent = '⏳ Booking...'; btn.disabled = true;
+    setTimeout(() => {
+      showToast('✅','Appointment Confirmed!','Our team will call you before your slot.','#1e6bc4');
+      ['patientName','phone','email','dept','apptDate','apptTime'].forEach(id => document.getElementById(id).value = '');
+      btn.textContent = 'Confirm Appointment →'; btn.disabled = false;
+    }, 1400);
+  }
+
+  function showToast(icon, title, msg, color) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastIcon').textContent = icon;
+    document.getElementById('toastTitle').textContent = title;
+    document.getElementById('toastMsg').textContent = msg;
+    t.style.borderLeftColor = color;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4500);
+  }
+
+  /* ACTIVE NAV HIGHLIGHT */
+  const navLinks = document.querySelectorAll('.nav-links a');
+  new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.style.color = '');
+        const active = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
+        if (active) active.style.color = 'var(--blue)';
+      }
+    });
+  }, { threshold: 0.4 }).observe && document.querySelectorAll('section[id], footer[id]').forEach(s => {
+    new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          navLinks.forEach(a => a.style.color='');
+          const a = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
+          if (a) a.style.color='var(--blue)';
+        }
+      });
+    }, {threshold:.4}).observe(s);
+  });
+</script>
+</body>
+</html>
